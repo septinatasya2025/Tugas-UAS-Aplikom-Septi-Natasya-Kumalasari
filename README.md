@@ -1,19 +1,34 @@
-# Dokumentasi Praktikum Aplikasi Komputer (EMT & LaTeX)
+# Portofolio Tugas Akhir Semester — Aplikasi Komputer (APKOM)
 
-**Nama:** Septi Natasya Kumalasari  
-**NIM:** 25030630006  
-**Mata Kuliah:** Aplikasi Komputer  
+Repositori ini berisi kumpulan laporan praktikum dan tugas mata kuliah **Aplikasi Komputer** yang dikerjakan menggunakan **Euler Math Toolbox (EMT)** dan **LaTeX (Overleaf)**.
 
----
-
-## Deskripsi Repositori
-Repositori ini berisi kumpulan dokumentasi praktikum penggunaan *Euler Math Toolbox* (EMT) untuk perhitungan matematika yang telah dikonversi ke dalam format **LaTeX (`.tex`)**, **Markdown (`.md`)**, dan **PDF (`.pdf`)**.
-
-> **Catatan:** Sebagian file sumber asli (`.en`) tidak dapat disertakan karena kendala teknis pada perangkat laptop selama perkuliahan, sehingga dokumentasi disusun lengkap pada berkas LaTeX, Markdown, dan PDF.
+## Identitas Mahasiswa
+* **Nama:** Septi Natasya Kumalasari
+* **NIM:** 25030630006
+* **Kelas:** Matematika B
 
 ---
 
-## Daftar File Laporan & Sumber
-* **Laporan PDF:** [Pekan 3–4: EMT untuk Perhitungan Aljabar (PDF)](UAS_Aplikom_Septi_Natasya%20(2).pdf)
-* **Kode Sumber LaTeX:** [pekan3-4_aljabarSepti.tex](pekan3-4_aljabarSepti.tex)
-* **Dokumen Markdown:** [Pekan3-4_aljabarSepti.md](Pekan3-4_aljabarSepti.md)
+## Daftar Isi & Ringkasan File Repositori
+
+1. **Pekan 1–2 (`pekan1-2_pengenalanEMT.md` / `.pdf`)**
+   * Pengenalan lingkungan kerja Euler Math Toolbox (EMT), perhitungan dasar, variabel, fungsi skalar, serta penulisan persamaan matematika dengan LaTeX.
+2. **Pekan 3–4 (`pekan3-4_vektorMatriks.md` / `.pdf`)**
+   * Operasi vektor dan matriks, penyelesaian sistem persamaan linear, serta manipulasi larik numerik di EMT.
+3. **Pekan 5–6 (`pekan5-6_plot2D3D.md` / `.pdf`)**
+   * Visualisasi grafik fungsi dua dimensi (`plot2d`) dan tiga dimensi (`plot3d`), kurva parametrik, serta pengaturan tampilan grafik.
+4. **Pekan 7–8 (`pekan7-8_kalkulusEMT.md` / `.pdf`)**
+   * Komputasi numerik dan simbolik (Maxima) untuk limit, turunan, integral tentu maupun tak tentu, serta deret Taylor.
+5. **Pekan 9–10 (`pekan9-10_aljabarPersamaan.md` / `.pdf`)**
+   * Penyelesaian persamaan aljabar non-linear, polinomial, sistem persamaan diferensial, dan pemodelan terapan.
+6. **Pekan 11–12 (`pekan11-12_geometriSepti.md` / `.tex`)**
+   * Visualisasi dan perhitungan geometri analitik bidang, lingkaran dalam/luar segitiga, garis Euler, irisan kerucut (parabola, elips, hiperbola), trigonometri rasional, bola Dandelin 3D, serta geometri bola (`spherical.e`).
+7. **Pekan 13–14 (`pekan13-14_statistikaSepti.md` / `.tex`)**
+   * Statistika deskriptif data tunggal dan berkelompok, distribusi peluang kontinu maupun diskret, visualisasi diagram statistik, regresi linear dan korelasi, simulasi Monte Carlo, uji hipotesis (uji-$t$, khi-kuadrat, ANOVA, Wilcoxon), pengolahan berkas data, serta studi kasus deteksi pencilan waktu respons.
+
+---
+
+## Teknologi yang Digunakan
+* **Euler Math Toolbox (EMT)** & **Maxima** untuk komputasi numerik, simbolik, dan visualisasi grafik.
+* **LaTeX / Overleaf** untuk penyusunan laporan ilmiah terstruktur.
+* **Markdown & GitHub Pages** untuk dokumentasi dan publikasi portofolio daring.
