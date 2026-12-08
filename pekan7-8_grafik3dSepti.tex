@@ -1,0 +1,181 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+\graphicspath{{./}{Images/}}
+
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Visualisasi Grafik Tiga Dimensi (3D) Menggunakan Euler Math Toolbox (EMT)}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 7--8}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Pendahuluan}
+Visualisasi tiga dimensi (3D) pada \textit{Euler Math Toolbox} (EMT) digunakan untuk memetakan permukaan fungsi dua variabel $z = f(x,y)$, kurva ruang parametrik, sebaran titik (\textit{point cloud}), permukaan implisit tiga variabel $f(x,y,z)=0$, hingga rendering fotorealistis melalui antarmuka POV-Ray.
+
+\section{Ringkasan Materi Visualisasi 3D pada EMT}
+
+\subsection{Dasar Plot 3D (\texttt{plot3d}) dan Pengaturan Sudut Pandang}
+\begin{itemize}
+    \item \textbf{Fungsi Dua Variabel:} Perintah \texttt{plot3d("f(x,y)")} menggambar permukaan jaring kawat dengan standar jumlah kisi \texttt{grid=10} dan kerapatan \texttt{n=40} petak persegi. Rentang sumbu diatur dengan \texttt{a, b} ($x$), \texttt{c, d} ($y$), atau parameter persegi simetris \texttt{r}.
+    \item \textbf{Kontrol Kamera \& Interaksi:} Flag \texttt{>user} memungkinkan pemutaran sudut pandang secara interaktif dengan tombol panah, \texttt{+}/\texttt{-} untuk zoom, \texttt{a} untuk mode anaglif, dan \texttt{l} untuk mengatur arah cahaya. Parameter \texttt{distance}, \texttt{zoom}, \texttt{angle}, \texttt{height}, dan \texttt{center} mengatur posisi kamera secara presisi.
+    \item \textbf{Plot Polar \& Benda Putar:} Parameter \texttt{>polar} menggambar grafik dalam koordinat kutub, sedangkan \texttt{rotate=1} memutar kurva mengelilingi sumbu-$x$ dan \texttt{rotate=2} mengelilingi sumbu-$z$.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>plot3d("x^2+y^2", r=2, zoom=3.5, frame=3):
+>plot3d("1/(x^2+y^2+1)", r=5, >polar, fscale=2, >hue, n=100, >contour):
+>plot3d("x*sin(x)", a=0, b=6pi, rotate=2):
+\end{lstlisting}
+
+\subsection{Pewarnaan, Kontur, dan Permukaan Implisit}
+\begin{itemize}
+    \item \textbf{Bayangan dan Kontur:} Flag \texttt{>hue} mengaktifkan efek bayangan permukaan, \texttt{>spectral} memberikan gradasi warna ketinggian, \texttt{>contour} dan \texttt{level=...} menampilkan garis kontur, serta \texttt{>cp} memproyeksikan bidang kontur di dasar grafik.
+    \item \textbf{Permukaan Implisit:} Himpunan solusi $f(x,y,z)=0$ digambar menggunakan parameter \texttt{>implicit} atau nilai irisan bidang (\texttt{implicit=1} untuk bidang $y$-$z$, \texttt{2} untuk bidang $x$-$z$, dan \texttt{4} untuk bidang $x$-$y$).
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>plot3d("exp(-x^2-y^2)", r=2, n=100, level="thin", >contour, >spectral):
+>plot3d("x^2+y^3+z*y-1", r=5, implicit=3):
+\end{lstlisting}
+
+\subsection{Permukaan Parametrik, Kurva Ruang, dan Anaglif 3D}
+\begin{itemize}
+    \item \textbf{Permukaan Parametrik:} Matriks koordinat ruang $\gamma(t,s) = (x(t,s), y(t,s), z(t,s))$ dapat membentuk permukaan bola, pita M\"obius, maupun simpul \textit{Trefoil}.
+    \item \textbf{Kurva Ruang \& Sebaran Titik:} Opsi \texttt{>wire} menggambar kurva garis dalam ruang 3D, \texttt{points=true} menampilkan \textit{point cloud}, dan \texttt{bar=true} membuat diagram batang 3D.
+    \item \textbf{Anaglif Stereoskopik:} Flag \texttt{>anaglyph} menghasilkan tampilan merah/sian untuk diamati dengan kacamata 3D.
+\end{itemize}
+
+\subsection{Rendering Tingkat Lanjut dengan POV-Ray (\texttt{povray.e})}
+\begin{itemize}
+    \item Setelah memuat pustaka \texttt{load povray;}, fungsi \texttt{pov3d()} merender permukaan dengan pencahayaan realistis (\textit{ray tracing}), bayangan, dan tekstur melalui \texttt{povlook()}.
+    \item Objek geometris CSG (\textit{Constructive Solid Geometry}) seperti bola (\texttt{povsphere}), silinder (\texttt{povcylinder}), kotak (\texttt{povbox}), torus, irisan (\texttt{povintersection}), dan selisih (\texttt{povdifference}) disusun di antara perintah \texttt{povstart()} dan \texttt{povend()}.
+\end{itemize}
+
+\section{Tugas Modifikasi: Talang Bergelombang Melingkar}
+\textbf{Tugas:} Lakukan modifikasi pada permukaan talang bergelombang agar tidak lurus melainkan melengkung/melingkar secara mendatar maupun melingkar turun/naik seperti papan peluncur kolam renang.
+
+\subsection{1. Talang Bergelombang Melingkar Mendatar}
+Persamaan parametrik dengan jari-jari lintasan $R = 6$, lebar lintasan $u \in [-2, 2]$, dan sudut putar $v \in [0, 1{,}5\pi]$:
+$$x(u,v) = (6+u)\cos(v), \quad y(u,v) = (6+u)\sin(v), \quad z(u,v) = u^2 + 0{,}6\sin(4v)$$
+
+\begin{lstlisting}[style=emtstyle]
+>u=linspace(-2,2,40); v=linspace(0,1.5*pi,80)';
+>X=(6+u)*cos(v); Y=(6+u)*sin(v); Z=u^2+0.6*sin(4*v);
+>plot3d(X,Y,Z,grid=[10,20],zoom=3.2):
+\end{lstlisting}
+
+% Jika gambar sudah diekstrak ke folder Images, hapus tanda % di bawah ini:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.55\textwidth]{talang_mendatar.png}
+%     \caption{Talang Bergelombang Melingkar Mendatar}
+% \end{figure}
+
+\subsection{2. Talang Bergelombang Melingkar Turun (Heliks)}
+Persamaan parametrik lintasan spiral menurun untuk $u \in [-1{,}8, 1{,}8]$ dan $v \in [0, 3\pi]$:
+$$x(u,v) = (5+u)\cos(v), \quad y(u,v) = (5+u)\sin(v), \quad z(u,v) = -1{,}2v + u^2 + 0{,}4\sin(5v)$$
+
+\begin{lstlisting}[style=emtstyle]
+>u=linspace(-1.8,1.8,40); v=linspace(0,3*pi,120)';
+>X=(5+u)*cos(v); Y=(5+u)*sin(v); Z=-1.2*v+u^2+0.4*sin(5*v);
+>plot3d(X,Y,Z,grid=[10,30],zoom=3.5):
+\end{lstlisting}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.55\textwidth]{talang_heliks.png}
+%     \caption{Talang Bergelombang Melingkar Turun (Heliks)}
+% \end{figure}
+
+\section{Penyelesaian Contoh Soal Aplikasi 3D}
+
+\subsection{Contoh Soal 1: Sistem Persamaan Linear Tiga Variabel (SPLTV)}
+\textbf{Soal:} Tentukan himpunan penyelesaian dari sistem persamaan linear berikut dan visualisasikan perpotongan ketiga bidangnya dalam ruang 3D:
+$$\begin{cases}
+2x + y - z = 3 \\
+x - y + 2z = 5 \\
+3x + 2y + z = 10
+\end{cases}$$
+
+\textbf{Perintah dan Output EMT:}
+\begin{lstlisting}[style=emtstyle]
+>& solve([2*x + y - z = 3, x - y + 2*z = 5, 3*x + 2*y + z = 10], [x, y, z])
+[[x = 2, y = 1, z = 2]]
+>plot3d("2*x + y - 3", r=4, >add);
+>plot3d("(5 - x + y)/2", r=4, >add);
+>plot3d("10 - 3*x - 2*y", r=4):
+\end{lstlisting}
+
+\textbf{Pembahasan:} Matriks koefisien $A$ memiliki determinan $\det(A) = -12 \neq 0$, sehingga ketiga bidang tidak saling sejajar maupun berimpit dan berpotongan tepat di satu titik tunggal dengan solusi unik $(x, y, z) = (2, 1, 2)$.
+
+\subsection{Contoh Soal 2: Penentuan Titik Kritis \& Maksimum Lokal}
+\textbf{Soal:} Diberikan fungsi dua variabel $f(x, y) = 9 - x^2 - y^2$. Tentukan titik kritisnya, uji jenis titik ekstrem menggunakan matriks Hessian, serta gambarkan permukaan 3D beserta garis konturnya.
+
+\textbf{Perintah dan Output EMT:}
+\begin{lstlisting}[style=emtstyle]
+>f &= 9 - x^2 - y^2; fx &= diff(f, x); fy &= diff(f, y);
+>&solve([fx = 0, fy = 0], [x, y])
+[[x = 0, y = 0]]
+>H &= hessian(f, [x, y]); detH &= determinant(H); detH
+4
+>plot3d("9 - x^2 - y^2", r=3, >contour, title="Paraboloida Eliptik (Maksimum Lokal di 0,0,9)"):
+\end{lstlisting}
+
+\textbf{Pembahasan:} Titik stasioner berada di $(0, 0)$ dengan nilai $z = f(0,0) = 9$. Determinan matriks Hessian bernilai positif ($D = 4 > 0$) dan $f_{xx} = -2 < 0$, sehingga permukaan berbentuk kubah paraboloida eliptik yang terbuka ke bawah dan titik $(0, 0, 9)$ merupakan \textbf{maksimum lokal} sekaligus maksimum mutlak.
+
+\subsection{Contoh Soal 3: Penentuan Titik Kritis \& Minimum Lokal}
+\textbf{Soal:} Diberikan fungsi dua variabel $f(x, y) = 2x^2 + 2y^2 - 4$. Tentukan titik kritisnya, lakukan pengujian matriks Hessian, dan visualisasikan grafiknya dalam ruang 3D.
+
+\textbf{Perintah dan Output EMT:}
+\begin{lstlisting}[style=emtstyle]
+>f &= 2*x^2 + 2*y^2 - 4; fx &= diff(f, x); fy &= diff(f, y);
+>&solve([fx = 0, fy = 0], [x, y])
+[[x = 0, y = 0]]
+>H &= hessian(f, [x, y]); detH &= determinant(H); detH
+16
+>plot3d("2*x^2 + 2*y^2 - 4", r=2, >contour, title="Paraboloida: Minimum Lokal di (0,0,-4)"):
+\end{lstlisting}
+
+\textbf{Pembahasan:} Titik kritis tunggal terletak di $(0, 0)$ dengan nilai $z = f(0,0) = -4$. Nilai determinan Hessian positif ($D = 16 > 0$) dengan $f_{xx} = 4 > 0$ membuktikan grafik berbentuk mangkuk paraboloida yang terbuka ke atas, sehingga $(0, 0, -4)$ merupakan \textbf{minimum lokal} sekaligus minimum mutlak.
+
+\subsection{Contoh Soal 4: Uji Titik Pelana (\textit{Saddle Point})}
+\textbf{Soal:} Diberikan fungsi dua variabel $f(x, y) = y^2 - x^2$. Tentukan titik kritisnya, selidiki jenis titik tersebut dengan determinan Hessian, dan tampilkan plot 3D spektralnya.
+
+\textbf{Perintah dan Output EMT:}
+\begin{lstlisting}[style=emtstyle]
+>f &= y^2 - x^2; fx &= diff(f, x); fy &= diff(f, y);
+>&solve([fx = 0, fy = 0], [x, y])
+[[x = 0, y = 0]]
+>H &= hessian(f, [x, y]); detH &= determinant(H); detH
+-4
+>plot3d("y^2 - x^2", r=2, >spectral, >contour, title="Paraboloida Hiperbolik (Titik Pelana)"):
+\end{lstlisting}
+
+\textbf{Pembahasan:} Titik kritis berada pada $(0, 0, 0)$. Karena determinan matriks Hessian bernilai negatif ($D = -4 < 0$), permukaan melengkung ke atas searah sumbu-$y$ tetapi melengkung ke bawah searah sumbu-$x$, sehingga $(0, 0, 0)$ merupakan \textbf{titik pelana (\textit{saddle point})}.
+
+\end{document}

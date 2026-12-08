@@ -1,0 +1,103 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Statistika Deskriptif, Simulasi, Pengujian Hipotesis, dan Pengolahan Data Menggunakan Euler Math Toolbox (EMT)}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 13--14}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Statistika Deskriptif dan Pengelompokan Data}
+Dalam Euler Math Toolbox (EMT), satu variabel direpresentasikan sebagai vektor baris tunggal, sedangkan kumpulan variabel disimpan dalam matriks (baris = observasi, kolom = variabel). Karena fungsi \texttt{mean()} dan \texttt{dev()} bekerja per baris, vektor kolom perlu ditranspos atau diekstrak menggunakan \texttt{tablecol()}.
+
+\begin{itemize}
+    \item \textbf{Data Tunggal (10 Pengukuran):} Diperoleh median $= 999$, rata-rata $\bar{x} = 999{,}9$, dan simpangan baku sampel $s \approx 2{,}7264$. Ringkasan lima angka menghasilkan $\text{Min} = 997$, $Q_1 = 998$, $\text{Median} = 999$, $Q_3 = 1002$, dan $\text{Maks} = 1004$ ($\text{IQR} = 4$). Dengan pendekatan distribusi normal, peluang ekor kanan $P(X > 1005) = 1 - \text{normaldis}(1005, m, d) \approx 3{,}07\%$.
+    \item \textbf{Data Berkelompok ($n = 648$ Tinggi Badan Pria dalam 8 Kelas):} Kelas modus berada pada $167{,}5\text{--}171{,}5$ dengan frekuensi $169$ ($26{,}08\%$). Menggunakan titik tengah kelas $\text{fold}(x, [0{,}5;\; 0{,}5])$, diperoleh taksiran rata-rata berkelompok $\bar{x} \approx 169{,}9012$ dan simpangan baku $s \approx 5{,}9891$. Kurva normal diskalakan dengan $n \times \text{lebar kelas} = 648 \times 4$ agar sebanding dengan histogram frekuensi.
+\end{itemize}
+
+\section{Membaca Tabel, Distribusi Kontinu \& Diskret, dan Visualisasi}
+\begin{itemize}
+    \item \textbf{Manipulasi Tabel (\texttt{readtable} \& \texttt{writetable}):} Data kategoris dikonversi menjadi kode numerik menggunakan vektor token (\texttt{strtokens()}), sedangkan nilai hilang (\texttt{"."}) disimpan sebagai \texttt{NAN}. Fungsi \texttt{tablecol()} mengekstrak kolom bebas \texttt{NAN}, \texttt{getstatistics()} menghitung frekuensi kategori maupun tabulasi silang, dan \texttt{selectrows()} menyaring baris berdasarkan kategori tertentu.
+    \item \textbf{Distribusi Kontinu dan Diskret:}
+    \begin{itemize}
+        \item \textit{Distribusi Normal \& Eksponensial:} \texttt{normal(1,1000)} membangkitkan sampel normal baku, \texttt{normaldis()} dan integral numerik kerapatan pada $[2,5]$ untuk $N(1; 1{,}5^2)$ sama-sama menghasilkan peluang $0{,}2487$, serta \texttt{randexponential()} membangkitkan sampel eksponensial $f_X(x) = \lambda e^{-\lambda x}$.
+        \item \textit{Distribusi Khi-Kuadrat, Binomial, Hipergeometrik, \& Multinomial:} \texttt{qchidis()} memplot kurva kerapatan $\chi^2$ untuk derajat bebas $5$ hingga $50$, dan \texttt{chidis(1.5, 2)} $= 0{,}5276$. Untuk binomial, kuantil $95\%$ terinterpolasi (\texttt{invbindis}) adalah $525{,}52$ (batas bulat $526$), interval kepercayaan Clopper-Pearson $95\%$ untuk $410/1000$ sukses adalah $[0{,}3793;\; 0{,}4412]$, peluang distribusi kartu bridge (hipergeometrik) adalah $0{,}3217$, dan \texttt{randmultinomial()} menyimulasikan percobaan multikategori.
+    \end{itemize}
+    \item \textbf{Visualisasi Data:} EMT menyediakan beragam grafik statistik meliputi \texttt{statplot()}, panel ganda dengan \texttt{figure()}, diagram batang 3D, diagram mosaik, diagram lingkaran, diagram bintang, diagram impuls (skala linear dan logaritmik), distribusi empiris (\texttt{empdist()}), diagram pencar, serta plot kuantil-kuantil (Q-Q plot) untuk membandingkan ketebalan ekor distribusi Student-$t$ ($df=5$) terhadap distribusi normal.
+\end{itemize}
+
+\section{Regresi, Korelasi, Simulasi Monte Carlo, dan Uji Hipotesis}
+\begin{itemize}
+    \item \textbf{Regresi Linear \& Korelasi:} Fungsi \texttt{polyfit(x,y,1)} menghasilkan regresi kuadrat terkecil tak berbobot $y = 0{,}7333 + 0{,}8121x$ dan regresi berbobot $y = 4{,}7157 + 0{,}3832x$. Kekuatan hubungan diukur melalui korelasi Pearson (\texttt{correl()}) dan peringkat Spearman (\texttt{rankcorrel()}), sedangkan kemencengan dihitung lewat momen ketiga terstandar $g_1 = \dfrac{\sqrt{n}\sum (x_i - m)^3}{\left(\sum (x_i - m)^2\right)^{3/2}} \approx 0{,}1363$.
+    \item \textbf{Simulasi Monte Carlo:} Simulasi $1.000$ lemparan tiga dadu (jumlah $3$ sampai $18$) dicocokkan dengan fungsi rekursif teoretis \texttt{countways()}. Pada $10.000$ sampel berukuran $n=10$, simpangan baku rata-rata sampel ($0{,}3133$) mendekati nilai teoretis $1/\sqrt{10} \approx 0{,}3162$ dan lebih kecil daripada simpangan baku median sampel ($0{,}3683$). Proses Wiener (gerak Brown) disimulasikan dari $1.000$ lintasan dengan simpangan baku teoretis $\sqrt{t}$.
+    \item \textbf{Uji Hipotesis dan Analisis Varians ($\alpha = 0{,}05$):}
+    \begin{itemize}
+        \item \textit{Uji Khi-Kuadrat \& Tabel Kontingensi:} Uji kesesuaian $600$ lemparan dadu memberikan $p = 0{,}4988$ ($H_0$ tidak ditolak). Uji independensi pilihan $6$ partai antara pemilih $m$ dan $f$ (\texttt{tabletest()}) menghasilkan $p = 0{,}9907$ dengan koefisien kontingensi $0{,}0427$.
+        \item \textit{Uji-$t$:} Uji-$t$ satu sampel (\texttt{ttest()}) terhadap $\mu_0 = 200$ menghasilkan $p = 0{,}0096$, sedangkan uji-$t$ dua sampel independen (\texttt{tcomparedata()}) memberikan $p = 0{,}1149$ sebelum pergeseran dan $p = 0{,}0014$ setelah pergeseran rata-rata sebesar $2$.
+        \item \textit{ANOVA \& Uji Nonparametrik:} ANOVA satu arah (\texttt{varanalysis()}) pada tiga kelompok (rata-rata $106{,}55$; $119{,}11$; dan $116{,}30$) menghasilkan $p = 0{,}0138$. Untuk data berpasangan, uji tanda satu sisi memberikan $p = 0{,}0547$, sedangkan uji peringkat bertanda Wilcoxon (\texttt{wilcoxon()}) menghasilkan $p = 0{,}0297$ (signifikan pada taraf $5\%$).
+    \end{itemize}
+    \item \textbf{Sintaks EMT bagi Pengguna R \& Pertukaran Data:} Pembahasan mencakup padanan fungsi R di EMT (deret \texttt{:}, pengulangan \texttt{dup()}, seleksi \texttt{nonzeros()}, faktor \texttt{makef()}/\texttt{tapply()}, perkalian luar matriks, dan koleksi \texttt{\{\{...\}\}}), baca-tulis berkas CSV (\texttt{readmatrix()}, \texttt{writetable()}), ekstraksi teks dengan ekspresi reguler (\texttt{strxfind()}), pembacaan dataset daring kalibrasi NIST \texttt{Norris.dat} (\texttt{urlopen()}), serta penyimpanan variabel ke skrip \texttt{.e} (\texttt{writevar()}).
+\end{itemize}
+
+\section{Studi Kasus: Analisis Sebaran dan Deteksi Pencilan Waktu Respons}
+
+\subsection{Permasalahan dan Landasan Teori}
+Tim pengembang perangkat lunak mencatat waktu muat halaman (dalam milidetik) dari $16$ sesi pengujian berurutan:
+$$[112,\; 118,\; 121,\; 125,\; 127,\; 130,\; 132,\; 134,\; 135,\; 138,\; 141,\; 145,\; 149,\; 152,\; 185,\; 210].$$
+Kuartil membagi data terurut menjadi empat bagian sama banyak dengan jangkauan antarkuartil $\text{IQR} = Q_3 - Q_1$. Pengamatan yang berada di bawah pagar bawah ($Q_1 - 1{,}5 \times \text{IQR}$) atau di atas pagar atas ($Q_3 + 1{,}5 \times \text{IQR}$) diklasifikasikan sebagai pencilan (\textit{outlier}).
+
+\subsection{Komputasi EMT dan Hasil Ringkasan}
+\begin{lstlisting}[style=emtstyle]
+>waktuLatensi=[112, 118, 121, 125, 127, 130, 132, 134, 135, 138, 141, 145, 149, 152, 185, 210];
+>latUrut=sort(waktuLatensi); latN=cols(latUrut); latTengah=latN/2;
+>latQ1=median(latUrut[1:latTengah]); latMed=median(latUrut);
+>latQ3=median(latUrut[(latTengah+1):latN]); latIQR=latQ3-latQ1;
+>latPagar=[latQ1-1.5*latIQR, latQ3+1.5*latIQR];
+>latPencilan=sum((latUrut<latPagar[1])+(latUrut>latPagar[2]));
+>writetable([mean(latUrut), dev(latUrut), latQ1, latMed, latQ3, latIQR], ...
+labc=["Rata-rata","Simp. Baku","Q1","Median","Q3","IQR"],wc=12,dc=3)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan Statistik Waktu Respons (ms) dan Deteksi Pencilan}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Rata-rata} & \textbf{Simp. Baku} & \textbf{$Q_1$} & \textbf{Median} & \textbf{$Q_3$} & \textbf{IQR} \\
+\midrule
+$140{,}875$ & $25{,}054$ & $126$ & $134{,}5$ & $147$ & $21$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretasi}
+Separuh tengah waktu respons berada di antara $126\text{ ms}$ ($Q_1$) dan $147\text{ ms}$ ($Q_3$) dengan $\text{IQR} = 21\text{ ms}$. Pagar bawah berada pada $94{,}5\text{ ms}$ dan pagar atas berada pada $178{,}5\text{ ms}$, sehingga terdeteksi $2$ pencilan atas yaitu $185\text{ ms}$ dan $210\text{ ms}$. Kedua nilai ekstrem ini menarik nilai rata-rata ($140{,}875\text{ ms}$) menjadi lebih tinggi daripada mediannya ($134{,}5\text{ ms}$).
+
+\end{document}

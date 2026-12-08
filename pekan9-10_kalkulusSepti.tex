@@ -1,0 +1,148 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Kalkulus Diferensial, Integral, dan Deret Menggunakan Euler Math Toolbox (EMT)}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 9--10}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Pendefinisian Fungsi dan Komposisi}
+EMT bersama Maxima mendukung definisi fungsi secara numerik (\texttt{:=}), simbolik fleksibel (\texttt{\&=}), simbolik murni (\texttt{\&\&=}), maupun fungsi terprogram dengan struktur blok \texttt{function ... endfunction} (menggunakan kata kunci \texttt{map} untuk input vektor).
+
+\subsection{Latihan 1.1: Lima Tipe Fungsi Satu Variabel}
+\begin{enumerate}
+    \item \textbf{Polinom:} $p(x) = x^2 - 3x + 2 \implies p(3) = 2$, vektor $[0,1,2,3,4] \mapsto [2, 0, 0, 2, 6]$.
+    \item \textbf{Rasional:} $r(x) = \dfrac{x+1}{x-2}$ (asimtot tegak $x = 2$) $\implies r(0) = -0{,}5$, $r(3) = 4$.
+    \item \textbf{Trigonometri:} $t(x) = \sin(x) \implies t(\pi/6) = 0{,}5$, periode $2\pi$.
+    \item \textbf{Eksponensial:} $e(x) = e^{x/2} \implies e(0) = 1$, $e(2) = e \approx 2{,}71828$.
+    \item \textbf{Logaritma:} $l(x) = \ln(x)$ (domain $x > 0$) $\implies l(1) = 0$, $l(e) = 1$.
+\end{enumerate}
+
+\begin{lstlisting}[style=emtstyle]
+>function p(x) &= x^2 - 3*x + 2; p(3), p(0:4)
+>function r(x) &= (x+1)/(x-2); r(0), r(3)
+>function t(x) &= sin(x); t(pi/6)
+>function e(x) &= exp(x/2); e(0), e(2)
+>function l(x) &= log(x); l(1), l(E)
+\end{lstlisting}
+
+\subsection{Latihan 1.2: Fungsi Dua Variabel}
+\begin{itemize}
+    \item $u(x,y) = x^2 + y^2 \implies u(1,2) = 5$ (paraboloida minimum di $(0,0,0)$).
+    \item $v(x,y) = \sin(x)\cos(y) \implies v(\pi/2, 0) = 1$ (permukaan berosilasi pada $[-1,1]$).
+    \item $w(x,y) = e^{-(x^2+y^2)} \implies w(0,0) = 1$ (puncak Gaussian di pusat koordinat).
+\end{itemize}
+
+\section{Perhitungan Limit Fungsi}
+Perintah Maxima \texttt{limit(f(x), x, a)} menghitung limit eksak di titik $a$, tak hingga (\texttt{inf}/\texttt{minf}), maupun limit sepihak (\texttt{plus}/\texttt{minus}).
+
+\subsection{Latihan 2.1--2.5: Evaluasi Limit Lima Tipe Fungsi}
+\begin{align*}
+\lim_{x \to 2} \frac{x^2 - 4}{x - 2} &= \lim_{x \to 2} (x + 2) = 4, & \lim_{x \to \infty} \frac{x^2 - 4}{x - 2} &= \infty \\
+\lim_{x \to 0} \frac{\sin x}{x} &= 1, & \lim_{x \to \infty} \frac{\sin x}{x} &= 0 \\
+\lim_{x \to 0} \frac{e^x - 1}{x} &= 1, & \lim_{x \to \infty} \frac{e^x - 1}{x} &= \infty \\
+\lim_{x \to 0} \left(\sqrt{x^2 + 1} - x\right) &= 1, & \lim_{x \to \infty} \left(\sqrt{x^2 + 1} - x\right) &= 0 \\
+\lim_{x \to 0} \frac{\ln(1 + x)}{x} &= 1, & \lim_{x \to \infty} \frac{\ln(1 + x)}{x} &= 0
+\end{align*}
+
+\begin{lstlisting}[style=emtstyle]
+>&limit((x^2-4)/(x-2), x, 2), &limit((x^2-4)/(x-2), x, inf)
+>&limit(sin(x)/x, x, 0), &limit(sin(x)/x, x, inf)
+>&limit((exp(x)-1)/x, x, 0), &limit((exp(x)-1)/x, x, inf)
+>&limit(sqrt(x^2+1)-x, x, 0), &limit(sqrt(x^2+1)-x, x, inf)
+>&limit(log(1+x)/x, x, 0), &limit(log(1+x)/x, x, inf)
+\end{lstlisting}
+
+\section{Turunan Fungsi}
+Secara definisi, turunan dinyatakan sebagai $f'(x) = \lim_{h \to 0} \dfrac{f(x+h) - f(x)}{h}$. Pada EMT, turunan analitik dihitung dengan \texttt{diff(f, x)} sedangkan turunan numerik menggunakan \texttt{difff()}.
+
+\subsection{Latihan 3.1--3.5: Turunan Lima Fungsi (Limit \& Simbolik)}
+\begin{enumerate}
+    \item $f_1(x) = x^3 - 2x \implies f_1'(x) = \lim_{h \to 0} (3x^2 + 3xh + h^2 - 2) = 3x^2 - 2$.
+    \item $f_2(x) = \sin(x) \implies f_2'(x) = \cos(x)$.
+    \item $f_3(x) = e^x \implies f_3'(x) = e^x \lim_{h \to 0} \dfrac{e^h - 1}{h} = e^x$.
+    \item $f_4(x) = \ln(x), \; x > 0 \implies f_4'(x) = \dfrac{1}{x}$.
+    \item $f_5(x) = \dfrac{1}{x}, \; x \neq 0 \implies f_5'(x) = -\dfrac{1}{x^2}$.
+\end{enumerate}
+
+\section{Integral dan Aplikasi Integral Tentu}
+
+\subsection{Latihan 4.1: Integral Tak Tentu \& Integral Tentu Elementer}
+\begin{align*}
+\int_0^2 x^2 \, dx &= \left[\frac{x^3}{3}\right]_0^2 = \frac{8}{3} \\
+\int_0^{\pi/2} \cos x \, dx &= \big[\sin x\big]_0^{\pi/2} = 1 \\
+\int_1^e \frac{1}{x} \, dx &= \big[\ln x\big]_1^e = 1 \\
+\int_0^1 e^x \, dx &= \big[e^x\big]_0^1 = e - 1 \\
+\int_0^{1/2} \frac{1}{\sqrt{1 - x^2}} \, dx &= \big[\arcsin x\big]_0^{1/2} = \frac{\pi}{6}
+\end{align*}
+
+\subsection{Latihan 4.2: Fungsi Tanpa Antiturunan Elementer (Kuadratur Numerik)}
+\begin{itemize}
+    \item \textbf{Integral Gaussian:} $\displaystyle \int_0^1 e^{-x^2} \, dx = \frac{\sqrt{\pi}}{2}\operatorname{erf}(1) \approx 0{,}746824$.
+    \item \textbf{Integral Fresnel:} $\displaystyle \int_0^2 \sin(x^2) \, dx \approx 0{,}804776$.
+    \item \textbf{Integral Sinus:} $\displaystyle \int_0^1 \frac{\sin x}{x} \, dx = \operatorname{Si}(1) \approx 0{,}946083$.
+\end{itemize}
+
+\subsection{Latihan 4.3 \& 4.4: Luas Daerah dan Volume Benda Putar}
+\begin{itemize}
+    \item \textbf{Luas Daerah Antara Dua Kurva ($y = 2 - x^2$ dan $y = x^2$):}
+    Titik potong diperoleh dari $2 - x^2 = x^2 \implies x = \pm 1$.
+    $$A = \int_{-1}^{1} \big((2 - x^2) - x^2\big) \, dx = \int_{-1}^{1} (2 - 2x^2) \, dx = \frac{8}{3} \approx 2{,}6667 \text{ satuan luas.}$$
+    \item \textbf{Volume Benda Putar ($y = \sqrt{x}$ diputar mengelilingi sumbu-$x$ pada $[0, 4]$):}
+    $$V = \pi \int_0^4 \big(\sqrt{x}\big)^2 \, dx = \pi \int_0^4 x \, dx = 8\pi \approx 25{,}1327 \text{ satuan volume.}$$
+\end{itemize}
+
+\section{Panjang Busur dan Kurvatur Empat Representasi}
+
+\subsection{Latihan 5.1 \& 5.2: Panjang Busur Kurva}
+\begin{itemize}
+    \item \textbf{Kurva Kartesius $y = \dfrac{1}{x}$ pada $[1, 2]$:}
+    $$S = \int_1^2 \sqrt{1 + \left(-\frac{1}{x^2}\right)^2} \, dx = \int_1^2 \frac{\sqrt{x^4 + 1}}{x^2} \, dx \approx 1{,}13209.$$
+    \item \textbf{Spiral Archimedes $r(t) = t$ pada $[0, 2\pi]$:}
+    $$S = \int_0^{2\pi} \sqrt{t^2 + 1} \, dt = \frac{\operatorname{arcsinh}(2\pi) + 2\pi\sqrt{4\pi^2 + 1}}{2} \approx 21{,}25629.$$
+\end{itemize}
+
+\subsection{Kurvatur Hiperbola $xy = 1$ di Titik $P(1,1)$ dalam Empat Representasi}
+\begin{enumerate}
+    \item \textbf{Kartesius ($y = 1/x$):} $\kappa(x) = \dfrac{|2x^{-3}|}{(1 + x^{-4})^{3/2}} \implies \kappa(1) = \dfrac{2}{2^{3/2}} = \dfrac{1}{\sqrt{2}}$.
+    \item \textbf{Parametrik ($x(t)=t, \; y(t)=1/t$):} $\kappa(t) = \dfrac{|x'y'' - y'x''|}{(x'^2 + y'^2)^{3/2}} \implies \kappa(1) = \dfrac{1}{\sqrt{2}}$.
+    \item \textbf{Kutub ($r(\theta) = (\sin\theta\cos\theta)^{-1/2}$):} Pada $\theta = \pi/4 \implies \kappa(\pi/4) = \dfrac{1}{\sqrt{2}}$.
+    \item \textbf{Implisit ($F(x,y) = xy - 1 = 0$):} $\kappa = \dfrac{2|xy|}{(x^2 + y^2)^{3/2}} \implies \kappa(1,1) = \dfrac{2}{2^{3/2}} = \dfrac{1}{\sqrt{2}}$.
+\end{enumerate}
+Jari-jari kelengkungan di $P(1,1)$ adalah $R = \dfrac{1}{\kappa} = \sqrt{2}$, dengan lingkaran oskulasi berpusat di $(2, 2)$: $(x - 2)^2 + (y - 2)^2 = 2$.
+
+\section{Barisan, Iterasi, dan Deret}
+\begin{itemize}
+    \item \textbf{Iterasi \& Titik Tetap:} Metode iterasi $x_{k+1} = g(x_k)$ digunakan untuk mencari akar persamaan seperti $x = \cos(x)$ ($x \approx 0{,}739085$), hampiran $\sqrt{2} \approx 1{,}414214$ melalui metode Newton $x_{k+1} = \frac{1}{2}(x_k + 2/x_k)$, dan simulasi saldo tabungan dengan titik impas $A = 2500$ (Rp2,5 juta).
+    \item \textbf{Barisan Rekursif \& Fibonacci:} Didefinisikan dengan \texttt{sequence()} dan \texttt{matrixpower()}, dengan rasio dua suku berurutan konvergen menuju rasio emas $\phi = \dfrac{1 + \sqrt{5}}{2} \approx 1{,}618034$.
+    \item \textbf{Deret Simbolik \& Deret Taylor:} Evaluasi deret tak hingga menggunakan \texttt{sum(..., simpsum=true)} (seperti deret geometri $\sum_{k=0}^{\infty} ax^k = \frac{a}{1-x}$ untuk $|x|<1$) serta ekspansi polinomial Taylor menggunakan \texttt{taylor(f(x), x, a, n)}.
+\end{itemize}
+
+\end{document}

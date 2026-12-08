@@ -1,0 +1,153 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+% Direktori gambar (jika diunggah di dalam folder Images)
+\graphicspath{{./}{Images/}}
+
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Visualisasi Grafik Dua Dimensi (2D) Menggunakan Euler Math Toolbox (EMT)}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 5--6}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Pendahuluan}
+Catatan praktikum ini menguraikan penggunaan perangkat lunak \textit{Euler Math Toolbox} (EMT) dalam memvisualisasikan beragam jenis kurva maupun grafik dua dimensi (2D), mulai dari fungsi eksplisit, kurva parametrik, kurva implisit, grafik statistik, hingga plot data numerik menggunakan perintah utama \texttt{plot2d()}.
+
+\section{Ringkasan Materi Visualisasi 2D pada EMT}
+
+\subsection{Grafik Dasar (\textit{Basic Plots}) dan Rasio Aspek}
+\begin{itemize}
+    \item Sistem koordinat layar (\textit{screen coordinates}) selalu berada pada rentang $0$ sampai $1024$ pada tiap sumbu, sedangkan koordinat grafik (\textit{plot coordinates}) diatur melalui fungsi \texttt{setplot()}.
+    \item Mode penahanan grafik (\texttt{hold on} / \texttt{hold off}) digunakan agar gambar sebelumnya tidak terhapus saat menambahkan elemen baru, sedangkan \texttt{reset()} mengembalikan seluruh pengaturan ke kondisi awal.
+    \item Mengakhiri baris perintah \texttt{plot2d()} dengan tanda titik dua (\texttt{:}) akan langsung menyisipkan hasil gambar ke dalam jendela notebook (dan otomatis tersimpan pada subdirektori \texttt{images}), atau dapat menggunakan perintah \texttt{insimg(lines)}.
+    \item Fungsi \texttt{figure()} membagi satu kanvas menjadi beberapa panel grafik terpisah, sedangkan \texttt{aspect()} dan opsi \texttt{>square} mengatur perbandingan rasio sumbu grafik.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>plot2d("x^2", -2, 2):
+>a:=5.6; plot2d("exp(-a*x^2)/a"); insimg(30);
+>plot2d("x^3-x", >square):
+\end{lstlisting}
+
+% Contoh penyisipan gambar dari folder Images (sesuaikan nama file setelah ekstrak dari Word)
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.65\textwidth]{image3.png}
+%     \caption{Ilustrasi Grafik Dasar 2D pada EMT}
+% \end{figure}
+
+\subsection{Rentang Sumbu, Gaya Garis, dan Beberapa Kurva}
+\begin{itemize}
+    \item Batas area grafik diatur menggunakan parameter \texttt{a, b} untuk sumbu-$x$ (bawaan $[-2, 2]$), \texttt{c, d} untuk sumbu-$y$, serta \texttt{r} dan \texttt{cx, cy} untuk jari-jari dan titik pusat tampilan.
+    \item Opsi tampilan garis mencakup \texttt{style} (\texttt{"-"}, \texttt{"--"}, \texttt{"-."}, \texttt{"."}), \texttt{color} (indeks $0\dots 15$, nama warna standar, atau \texttt{rgb(r,g,b)}), dan \texttt{thickness}.
+    \item Menampilkan beberapa fungsi dalam satu bidang grafik dapat dilakukan dengan flag \texttt{>add} pada pemanggilan \texttt{plot2d()} berikutnya, menggunakan vektor string ekspresi, maupun memanfaatkan matriks fungsi.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>plot2d("sin(x)", 0, 2pi, grid=1, xl="x", yl="sin(x)", >vertical):
+>plot2d(["x^2", "x^3"], color=[blue, red], style=["-", "--"]):
+\end{lstlisting}
+
+\subsection{Label Teks, Notasi LaTeX, dan Interaksi Pengguna}
+\begin{itemize}
+    \item Anotasi teks ditambahkan melalui \texttt{title="..."} untuk judul grafik, \texttt{xl} dan \texttt{yl} untuk label sumbu, \texttt{label("...", x, y)} untuk keterangan titik, serta \texttt{labelbox()} dan \texttt{textbox()} untuk legenda.
+    \item EMT mendukung rendering rumus matematika LaTeX pada label grafik apabila sistem LaTeX (seperti MiKTeX) terpasang pada komputer.
+    \item Parameter \texttt{>user} mengaktifkan mode zoom dan geser interaktif menggunakan tombol panah, \texttt{+}, \texttt{-}, atau tetikus, sementara \texttt{dragpoints()} dan \texttt{dragvalues()} memungkinkan manipulasi titik serta slider parameter secara waktu nyata (\textit{real-time}).
+\end{itemize}
+
+\subsection{Plot Data, Kurva Parametrik, Statistik, Implisit, dan Logaritmik}
+\begin{itemize}
+    \item \textbf{Plot Data dan Poligon:} Vektor koordinat $x$ dan $y$ dapat digambar sebagai garis, sebaran titik (\texttt{>points}), garis bertitik (\texttt{>addpoints}), maupun poligon berarsir (\texttt{>filled}, \texttt{fillcolor}).
+    \item \textbf{Kurva Parametrik dan Kompleks:} Dua ekspresi parameter $(x(t), y(t))$ pada selang \texttt{xmin} hingga \texttt{xmax} menghasilkan kurva parametrik seperti spiral $\gamma(t) = t(\cos(2\pi t), \sin(2\pi t))$. Matriks bilangan kompleks diplot sebagai jaring pemetaan konformal pada bidang kompleks.
+    \item \textbf{Grafik Statistik:} EMT menyediakan \texttt{columnsplot()} untuk diagram batang, \texttt{histogram=n} dan \texttt{distribution=n} untuk distribusi frekuensi, serta diagram kotak-garis (\textit{boxplot}) untuk melihat kuartil dan pencilan.
+    \item \textbf{Kurva Implisit dan Skala Logaritmik:} Persamaan $f(x,y) = c$ atau daerah pertidaksamaan $a \le f(x,y) \le b$ divisualisasikan menggunakan parameter \texttt{level} dan \texttt{>hue}. Skala sumbu logaritmik diaktifkan dengan \texttt{logplot=1} (sumbu-$y$), \texttt{logplot=2} (kedua sumbu), atau \texttt{logplot=3} (sumbu-$x$).
+\end{itemize}
+
+\section{Penyelesaian Soal-Soal Latihan Grafik 2D}
+
+\subsection{Soal 1: Titik Potong Dua Kurva}
+\textbf{Soal:} Diberikan dua fungsi matematika berikut:
+$$f(x) = x^2 - 4 \quad \text{dan} \quad g(x) = 2x + 1$$
+Plot kedua fungsi tersebut ke dalam satu grafik pada rentang $x \in [-4, 5]$ dan tentukan titik potong kedua kurva secara numerik menggunakan EMT.
+
+\textbf{Perintah dan Penyelesaian EMT:}
+\begin{lstlisting}[style=emtstyle]
+>function f(x) &= x^2 - 4;
+>function g(x) &= 2*x + 1;
+>x1 = solve("f(x)-g(x)", -2)
+-1.44948974278
+>x2 = solve("f(x)-g(x)", 4)
+3.44948974278
+>y1 = f(x1), y2 = f(x2)
+-1.89897948557
+7.89897948557
+>plot2d(["f(x)", "g(x)"], -4, 5, color=[blue, red], thickness=2, ...
+>  title="Titik Potong Kurva f(x) = x^2 - 4 dan g(x) = 2x + 1");
+>plot2d([x1, x2], [y1, y2], >points, color=black, style="o#", >add):
+\end{lstlisting}
+
+\textbf{Hasil Analisis:}
+Secara analitik, persamaan $x^2 - 4 = 2x + 1 \iff x^2 - 2x - 5 = 0$ memiliki akar $x = 1 \pm \sqrt{6}$. Menggunakan fungsi numerik \texttt{solve()} pada EMT diperoleh dua titik potong kurva pada rentang $x \in [-4, 5]$, yaitu:
+\begin{enumerate}
+    \item Titik potong pertama: $(-1{,}4495;\; -1{,}8990)$
+    \item Titik potong kedua: $(3{,}4495;\; 7{,}8990)$
+\end{enumerate}
+
+\subsection{Soal 2: Luas Daerah di Antara Dua Kurva}
+\textbf{Soal:} Diberikan dua buah fungsi berikut:
+$$f(x) = 6 - x^2 \quad \text{dan} \quad g(x) = x$$
+Gambarkan kedua kurva pada rentang $x \in [-4, 4]$ dengan memberikan arsiran warna pada daerah tertutup yang dibatasi oleh kedua kurva, lalu hitung luas daerahnya menggunakan fungsi integral numerik di EMT.
+
+\textbf{Perintah dan Output EMT:}
+\begin{lstlisting}[style=emtstyle]
+>function f(x) &= 6 - x^2;
+>function g(x) &= x;
+>a = solve("f(x)-g(x)", -3)
+-3
+>b = solve("f(x)-g(x)", 2)
+2
+>x = linspace(a, b, 200);
+>plot2d([x, fliplr(x)], [f(x), fliplr(g(x))], >filled, fillcolor=lightblue, ...
+>  a=-4, b=4, c=-10, d=8, title="Luas Daerah Antara Dua Kurva");
+>plot2d(["f(x)", "g(x)"], >add, color=[blue, red], thickness=2);
+>luas = integrate("f(x)-g(x)", a, b)
+20.8333333333
+\end{lstlisting}
+
+% Jika gambar terakhir sudah diekstrak dari Word dan diunggah ke Overleaf, hapus tanda % di bawah ini:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.65\textwidth]{nama_file_gambar_akhir.png}
+%     \caption{Arsiran Luas Daerah Tertutup Antara $f(x)=6-x^2$ dan $g(x)=x$}
+% \end{figure}
+
+\textbf{Hasil Analisis:}
+Kedua kurva berpotongan di batas bawah $a = -3$ dan batas atas $b = 2$. Dengan menggabungkan vektor koordinat atas $f(x)$ dan koordinat bawah yang dibalik urutannya menggunakan \texttt{fliplr(g(x))} beserta opsi \texttt{>filled}, daerah tertutup di antara kedua kurva terarsir rapi berwarna biru muda. Perhitungan integral numerik $\int_{-3}^{2} \left((6 - x^2) - x\right)\,dx$ menghasilkan luas daerah sebesar $\mathbf{20{,}833}$ satuan luas (atau $\frac{125}{6}$).
+
+\end{document}

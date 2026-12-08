@@ -1,0 +1,103 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Visualisasi dan Perhitungan Geometri Menggunakan Euler Math Toolbox (EMT)}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 11--12}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Dasar-Dasar Geometri Analitik dan Rasional di EMT}
+Perhitungan dan visualisasi geometri di EMT menggunakan pustaka \texttt{geometry.e} (serta \texttt{spherical.e} untuk geometri bola) yang mendukung komputasi numerik maupun simbolik melalui Maxima.
+
+\begin{itemize}
+    \item \textbf{Persamaan Garis:} Garis yang melalui $A(x_1,y_1)$ dan $B(x_2,y_2)$ dinyatakan sebagai vektor $[a,b,c]$ yang merepresentasikan $ax + by = c$, dengan $a = -(y_2-y_1)$, $b = x_2-x_1$, dan $c = ax_1 + by_1$. Jarak titik $P(x_0,y_0)$ ke garis tersebut adalah:
+    $$d(P, g) = \frac{|ax_0 + by_0 - c|}{\sqrt{a^2 + b^2}}.$$
+    \item \textbf{Luas Segitiga:} Menggunakan determinan koordinat atau rumus Heron $L = \sqrt{s(s-a)(s-b)(s-c)}$ dengan $s = \dfrac{a+b+c}{2}$.
+    \item \textbf{Lingkaran Luar, Lingkaran Dalam, dan Garis Euler:} Jari-jari lingkaran luar $R = \dfrac{abc}{4L}$ dan lingkaran dalam $r = \dfrac{L}{s}$ memenuhi relasi Euler $OI^2 = R^2 - 2Rr$. Titik berat $M$, titik tinggi $H$, dan pusat lingkaran luar $O$ terletak segaris pada garis Euler dengan perbandingan $MH = 2\,MO$.
+    \item \textbf{Trigonometri Rasional (N.J. Wildberger):} Menggantikan jarak dan sudut dengan \textit{quadrance} $Q(A,B) = (x_B - x_A)^2 + (y_B - y_A)^2$ dan \textit{spread} $s = \sin^2\theta$. Berlaku hukum silang $(b + c - a)^2 = 4bc(1 - s_a)$ dan aturan \textit{triple spread} $(s_a + s_b + s_c)^2 = 2(s_a^2 + s_b^2 + s_c^2) + 4s_a s_b s_c$.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>load geometry;
+>setPlotRange(-0.5, 2.5, -0.5, 2.5);
+\end{lstlisting}
+
+\section{Ringkasan Eksplorasi Contoh 1--8}
+\begin{enumerate}
+    \item \textbf{Contoh 1 \& 2 (Geometri Numerik dan Simbolik Segitiga):} Pada segitiga sama kaki $A(1,0)$, $B(0,1)$, $C(2,2)$ dengan $CA = CB = \sqrt{5}$ dan $AB = \sqrt{2}$, diperoleh luas $L = 1{,}5$, sudut $\angle C = \arccos(4/5) \approx 36^\circ 52' 11{,}63''$, pusat lingkaran luar $O = (7/6, 7/6)$ dengan $R = \dfrac{5}{3\sqrt{2}} \approx 1{,}1785$, serta pusat lingkaran dalam $P = \left(\dfrac{\sqrt{10}+2}{6}, \dfrac{\sqrt{10}+2}{6}\right) \approx (0{,}8604, 0{,}8604)$ dengan $r \approx 0{,}5097$.
+    \item \textbf{Contoh 3 (Rumus Heron \& Optimasi Luas):} Untuk keliling tetap $a+b+c=d$, himpunan titik sudut ketiga membentuk elips dengan fokus di dua titik sudut lainnya, dan luas maksimum dicapai saat segitiga sama sisi ($a=b=c=d/3$).
+    \item \textbf{Contoh 4 (Garis Euler dan Parabola Miring):} Titik tinggi $H(11/7, 2/7)$, pusat lingkaran luar $O(3/14, 5/14)$, dan titik berat $M(2/3, 1/3)$ memenuhi persamaan garis Euler $-\frac{x}{14} - \frac{19y}{14} = -\frac{1}{2}$ dengan rasio $MH/MO = 2$. Tempat kedudukan titik berjarak sama ke fokus $C(1,2)$ dan direktriks $AB$ menghasilkan parabola miring $y = -3x - \sqrt{70}\sqrt{9-2x} + 26$.
+    \item \textbf{Contoh 5 (Trigonometri Rasional):} Pada segitiga siku-siku $3\text{-}4\text{-}5$, \textit{spread} di sudut $A$ bernilai rasional $s_a = 9/25$, sedangkan pada segitiga dengan titik sudut $A(1,2)$, $B(4,3)$, $C(0,4)$ diperoleh $s_b = 49/170$ dan luas $L = 7/2$.
+    \item \textbf{Contoh 6 (Jarak Minimal \& Titik Fermat):} Minimum jumlah jarak $MA+MB+MC$ dicapai di titik Fermat $F$ (sudut pandang masing-masing $120^\circ$) apabila seluruh sudut segitiga $<120^\circ$, atau tepat di titik sudut jika ada sudut $\ge 120^\circ$.
+    \item \textbf{Contoh 7 (Bola Dandelin 3D):} Dua bola yang menyinggung kerucut dan bidang pemotong ($a=2$) memiliki pusat di $u = 1/3$ ($r_1 \approx 0{,}1491$) dan $u = 1$ ($r_2 \approx 0{,}4472$); titik singgungnya pada bidang merupakan fokus elips irisan kerucut.
+    \item \textbf{Contoh 8 (Geometri Bola / Bumi):} Menggunakan \texttt{spherical.e}, jarak Tugu Jogja ke Monas Jakarta sepanjang lingkaran besar adalah $431{,}57\text{ km}$ (selisih $\approx 0{,}44\%$ terhadap Google Earth), dan luas segitiga bola FMIPA UNY--Solo--Semarang adalah $2123{,}64\text{ km}^2$ dengan kelebihan sudut $10{,}77''$.
+\end{enumerate}
+
+\section{Jawaban Latihan Contoh 1: Lingkaran Dalam Segitiga}
+Untuk segitiga $ABC$ dengan $A(1,0)$, $B(0,1)$, dan $C(2,2)$:
+\begin{enumerate}
+    \item \textbf{Titik Singgung Lingkaran Dalam:} Merupakan proyeksi pusat $P$ ke ketiga sisi, menghasilkan $D_1 = (0{,}5;\; 0{,}5)$, $D_2 \approx (0{,}6325;\; 1{,}3162)$, dan $D_3 \approx (1{,}3162;\; 0{,}6325)$.
+    \item \textbf{Jenis Segitiga Singgung $D_1D_2D_3$:} Panjang $D_1D_2 = D_1D_3 \approx 0{,}8269$ dan $D_2D_3 \approx 0{,}9670$, sehingga $D_1D_2D_3$ adalah \textbf{segitiga sama kaki} yang simetris terhadap garis $y=x$.
+    \item \textbf{Luas Segitiga Singgung:}
+    $$L_{\triangle D_1D_2D_3} = \frac{r}{2R} L_{\triangle ABC} \approx 0{,}2162 \times 1{,}5 \approx 0{,}3243 \text{ satuan luas.}$$
+    \item \textbf{Konkurensi Garis Bagi Sudut:} Titik potong garis bagi di $B$ dan di $A$ menghasilkan selisih vektor $[0, 0]$ terhadap $P$, membuktikan ketiga garis bagi sudut berpotongan di pusat lingkaran dalam $P$.
+    \item \textbf{Jari-Jari Lingkaran Dalam:} Jarak dari $P$ ke $D_1, D_2, D_3$ masing-masing bernilai sama, yakni $r \approx 0{,}5097$, dan tegak lurus terhadap sisi yang disinggungnya.
+    \item \textbf{Luas Lingkaran Luar \& Dalam:} $L_{\text{luar}} = \pi R^2 \approx 4{,}3633$ dan $L_{\text{dalam}} = \pi r^2 \approx 0{,}8160$. Keduanya terkait dengan luas segitiga melalui identitas $L = r \cdot s = 1{,}5$, $R = \dfrac{abc}{4L} \approx 1{,}1785$, dan $OI^2 = R^2 - 2Rr \approx 0{,}1876 \ge 0$ (sehingga $R \ge 2r$ terpenuhi).
+\end{enumerate}
+
+\section{Jawaban Latihan Akhir: Konstruksi dan Teorema Geometri}
+
+\subsection{Soal 1: Segi-$n$ Beraturan}
+Segi-$n$ beraturan dengan pusat $O(O_x, O_y)$ dan jari-jari lingkaran luar $r$ memiliki titik sudut:
+$$V_k = \left(O_x + r\cos\left(\varphi + \frac{2\pi k}{n}\right),\; O_y + r\sin\left(\varphi + \frac{2\pi k}{n}\right)\right), \quad k = 0, 1, \dots, n-1,$$
+dengan $\varphi = \pi/2$ untuk $n$ ganjil dan $\varphi = 0$ untuk $n$ genap. Panjang sisinya $2r\sin(\pi/n)$ dan luasnya $L = \frac{1}{2}nr^2\sin(2\pi/n)$. Untuk segi-$6$ dengan $r=2$, diperoleh sisi $2$ dan luas $10{,}3923$.
+
+\subsection{Soal 2: Parabola Melalui Tiga Titik}
+Untuk titik $A(-2,3)$, $B(0,-1)$, dan $C(3,4)$, substitusi ke $y = ax^2 + bx + c$ membentuk sistem persamaan linear dengan solusi tunggal (determinan Vandermonde $\neq 0$):
+$$a = \frac{11}{15}, \quad b = -\frac{8}{15}, \quad c = -1 \implies y = \frac{11}{15}x^2 - \frac{8}{15}x - 1.$$
+Parabola terbuka ke atas dengan titik puncak minimum di $\left(\dfrac{4}{11}, -\dfrac{181}{165}\right) \approx (0{,}3636;\; -1{,}0970)$.
+
+\subsection{Soal 3: Segi-4 Garis Singgung (Teorema Pitot)}
+\begin{itemize}
+    \item Pada trapesium sama kaki $A(0,0)$, $B(8,0)$, $C(5,4)$, $D(3,4)$, keempat garis bagi sudut berpotongan di satu titik $I(4,2)$ dengan jarak sama $r = 2$ ke setiap sisi, sehingga memiliki lingkaran dalam.
+    \item \textbf{Syarat Segi-4 Garis Singgung:} Menurut \textbf{Teorema Pitot}, syarat perlu dan cukup segi-$4$ konveks memiliki lingkaran dalam adalah \textbf{jumlah} panjang sisi yang berhadapan sama (bukan hasil kalinya):
+    $$AB + CD = 8 + 2 = 10 = 5 + 5 = BC + DA,$$
+    sedangkan hasil kalinya berbeda ($AB \cdot CD = 16 \neq 25 = BC \cdot DA$). Jika $D$ digeser ke $D_2(1,4)$, garis bagi sudut tidak lagi berpotongan di satu titik dan $AB + CD_2 = 12 \neq 9{,}1231 = BC + D_2A$.
+\end{itemize}
+
+\subsection{Soal 4 \& 5: Elips dan Hiperbola dari Fokus}
+\begin{itemize}
+    \item \textbf{Elips ($P(-3,0)$, $Q(3,0)$, $MP + MQ = 10$):} Diperoleh $2a = 10 \implies a = 5$, $c = 3$, dan $b = \sqrt{a^2 - c^2} = 4$. Persamaan kanoniknya:
+    $$\frac{x^2}{25} + \frac{y^2}{16} = 1, \quad \text{eksentrisitas } e = \frac{c}{a} = 0{,}6.$$
+    \item \textbf{Hiperbola ($P(-5,0)$, $Q(5,0)$, $|MP - MQ| = 6$):} Diperoleh $2a = 6 \implies a = 3$, $c = 5$, dan $b = \sqrt{c^2 - a^2} = 4$. Persamaan kanoniknya:
+    $$\frac{x^2}{9} - \frac{y^2}{16} = 1, \quad \text{eksentrisitas } e = \frac{c}{a} = \frac{5}{3}, \quad \text{asimtot } y = \pm \frac{4}{3}x.$$
+\end{itemize}
+
+\end{document}
