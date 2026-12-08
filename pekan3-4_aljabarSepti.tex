@@ -1,0 +1,246 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+% Konfigurasi tampilan kode perintah dan output EMT
+\lstdefinestyle{emtstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{\textbf{Laporan Praktikum Aplikasi Komputer}\\
+\Large Penggunaan Euler Math Toolbox (EMT) untuk Perhitungan Aljabar}
+\author{Septi Natasya Kumalasari \\ NIM: 25030630006}
+\date{Pekan 3--4}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Pendahuluan dan Contoh Awal}
+Pada notebook ini dipelajari penggunaan Euler Math Toolbox (EMT) untuk melakukan berbagai perhitungan yang berkaitan dengan materi Aljabar, baik secara numerik maupun simbolik (dengan bantuan Maxima dan format LaTeX).
+
+\subsection{Contoh Pertama}
+\begin{enumerate}
+    \item \textbf{Menyederhanakan bentuk aljabar:} $6x^{-3} y^5 \times (-7x^2 y^{-9})$
+    \begin{lstlisting}[style=emtstyle]
+>$&6*x^(-3)*y^5*-7*x^2*y^(-9)
+    \end{lstlisting}
+    Hasil simbolik:
+    $$-\frac{42}{x y^4}$$
+
+    \item \textbf{Menjabarkan perkalian aljabar:} $(6x^{-3} + y^5)(-7x^2 - y^{-9})$
+    \begin{lstlisting}[style=emtstyle]
+>$&showev('expand((6*x^(-3)+y^5)*(-7*x^2-y^(-9))))
+    \end{lstlisting}
+    Hasil simbolik:
+    $$\mathrm{expand}\left(\left(-\frac{1}{y^9}-7x^2\right)\left(y^5+\frac{6}{x^3}\right)\right) = -7x^2 y^5 - \frac{1}{y^4} - \frac{42}{x} - \frac{6}{x^3 y^9}$$
+\end{enumerate}
+
+\section{Ringkasan Materi Penggunaan EMT dalam Aljabar}
+
+\subsection{Baris Perintah (\textit{Command Line})}
+\begin{itemize}
+    \item Baris perintah Euler terdiri dari satu atau beberapa perintah yang dipisahkan dengan titik koma (\texttt{;}) untuk menyembunyikan hasil, atau koma (\texttt{,}) untuk menampilkan hasil.
+    \item Tanda \texttt{\%} merujuk pada hasil perhitungan terakhir sebelumnya.
+    \item Tanda \texttt{...} di akhir baris digunakan untuk menyambung satu perintah panjang ke baris berikutnya agar dieksekusi bersamaan.
+    \item Struktur perulangan (\texttt{for}, \texttt{repeat...until}) dan kondisional (\texttt{if...then...endif}) didukung langsung pada baris perintah.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>r:=2; h:=4; pi*r^2*h/3
+16.76
+>pi*2*r*h, %+2*pi*r*h
+50.27
+100.53
+>x=1; for i=1 to 5; x := (x+2/x)/2, end; // menghitung pendekatan akar 2
+1.50, 1.42, 1.41, 1.41, 1.41
+\end{lstlisting}
+
+\subsection{Sintaks Dasar dan Tipe Data}
+\begin{itemize}
+    \item Konstanta Euler $e$ ditulis sebagai \texttt{E}, bilangan $\pi$ ditulis sebagai \texttt{pi}, dan sudut derajat menggunakan simbol derajat (\texttt{\textdegree}) atau fungsi \texttt{rad(x)}.
+    \item Penetapan variabel numerik menggunakan \texttt{=} atau \texttt{:=}.
+    \item Operator numerik meliputi \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, perkalian matriks (\texttt{.}), pemangkatan (\texttt{\^}), dan faktorial (\texttt{!}).
+    \item Format keluaran bilangan riil standar memiliki ketelitian 12 digit (\texttt{defformat}), dan dapat diubah menjadi pecahan (\texttt{fraction}) atau presisi maksimal 16 digit (\texttt{longest}).
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>g:=9.81; t:=2.5; 1/2*g*t^2
+30.66
+>E^2*(1/(3+4*log(0.6))+1/7)
+8.78
+>1/3+1/7, fraction %
+0.48
+10/21
+\end{lstlisting}
+
+\subsection{Matematika Simbolik (Maxima)}
+Perhitungan simbolik menggunakan Maxima diawali dengan simbol \texttt{\&}, sedangkan untuk merender hasilnya dalam format LaTeX diawali dengan \texttt{\$\&}.
+\begin{itemize}
+    \item Variabel simbolik didefinisikan dengan \texttt{\&=}, dan fungsi simbolik sekaligus numerik didefinisikan dengan \texttt{\&:=}.
+    \item Perintah penting meliputi \texttt{expand()} (menjabarkan), \texttt{factor()} (memfaktorkan), \texttt{diff()} (turunan), \texttt{integrate()} (integral), dan \texttt{solve()} (menyelesaikan persamaan).
+    \item Penyelesaian pertidaksamaan secara eksak menggunakan paket Maxima \texttt{fourier\_elim}.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>$&expand((1+x)^4), $&factor(diff(%,x))
+\end{lstlisting}
+Hasil simbolik:
+$$x^4 + 4x^3 + 6x^2 + 4x + 1, \qquad 4(x + 1)^3$$
+
+\begin{lstlisting}[style=emtstyle]
+>sol &= solve(x^2+2*x=4,x); $&sol
+\end{lstlisting}
+Hasil simbolik:
+$$\left[x = -\sqrt{5} - 1,\; x = \sqrt{5} - 1\right]$$
+
+\begin{lstlisting}[style=emtstyle]
+>&load(fourier_elim)
+>$&fourier_elim([x^2 - 1 > 0],[x])
+\end{lstlisting}
+Hasil simbolik:
+$$[1 < x] \lor [x < -1]$$
+
+\subsection{Bahasa Matriks dan Aljabar Linear}
+\begin{itemize}
+    \item Matriks ditulis di dalam kurung siku \texttt{[...]}, dengan pemisah kolom berupa koma (\texttt{,}) dan pemisah baris berupa titik koma (\texttt{;}).
+    \item Perkalian matriks menggunakan tanda titik (\texttt{A.b}), sedangkan perkalian elemen demi elemen menggunakan tanda bintang (\texttt{A*B}).
+    \item Penyelesaian sistem persamaan linear $Ax = b$ dapat dilakukan dengan operator \texttt{A\textbackslash b} atau \texttt{inv(A).b}.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>A=[1,2;3,4]; b=[5;6]; A\b
+-4
+4.5
+>A &= [a,1,1;1,a,1;1,1,a]; $&factor(det(A))
+\end{lstlisting}
+Hasil simbolik determinan matriks $A$:
+$$(a - 1)^2 (a + 2)$$
+
+\subsection{Aplikasi Suku Bunga Majemuk}
+EMT dapat memodelkan pertumbuhan modal awal $K$ dengan tingkat suku bunga $P\%$ (faktor $q = 1 + P/100$) dan setoran/penarikan rutin $R$ selama $n$ periode:
+$$K_n = q^n K + R \frac{q^n - 1}{q - 1}$$
+
+\begin{lstlisting}[style=emtstyle]
+>K=5000; q=1+3%; format(12,2); K*q^10
+6719.58
+>function fs(K,R,P,n) &= (1+P/100)^n*K + ((1+P/100)^n-1)/(P/100)*R;
+>solve("fs(5000,-330,3,x)",30)
+20.51
+\end{lstlisting}
+
+\section{Penyelesaian Soal-Soal Latihan Aljabar}
+
+\subsection{Soal R.2 Nomor 91}
+\textbf{Soal:} Hitunglah nilai dari
+$$\frac{4(8 - 6)^2 - (4)(3) + (2)(8)}{3^1 + 19^0}$$
+
+\textbf{Perintah EMT:}
+\begin{lstlisting}[style=emtstyle]
+>$& (4*(8 - 6)^2 - 4*3 + 2*8) / (3^1 + 19^0)
+\end{lstlisting}
+
+\textbf{Hasil Output:}
+$$5$$
+
+\textbf{Penjelasan:}
+EMT menyelesaikan ekspresi aritmatika ini berdasarkan urutan operasi matematika (PEMDAS/BODMAS):
+\begin{enumerate}
+    \item \textbf{Operasi dalam kurung dan eksponen pada pembilang:}
+    $$(8 - 6) = 2 \implies (2)^2 = 4 \implies 4 \cdot 4 = 16$$
+    \item \textbf{Perkalian pada pembilang:} $4 \cdot 3 = 12$ dan $2 \cdot 8 = 16$.
+    \item \textbf{Penjumlahan dan pengurangan pada pembilang:} $16 - 12 + 16 = 20$.
+    \item \textbf{Eksponen dan penjumlahan pada penyebut:} $3^1 = 3$ dan $19^0 = 1$ (setiap bilangan tak-nol berpangkat $0$ bernilai $1$), sehingga $3 + 1 = 4$.
+    \item \textbf{Pembagian akhir:} $\dfrac{20}{4} = 5$.
+\end{enumerate}
+
+\subsection{Soal R.3 Nomor 25}
+\textbf{Soal:} Lakukan operasi perkalian aljabar berikut:
+$$(2x + 3y)(2x + y)$$
+
+\textbf{Perintah EMT:}
+\begin{lstlisting}[style=emtstyle]
+>$& expand((2*x + 3*y)*(2*x + y))
+\end{lstlisting}
+
+\textbf{Hasil Output:}
+$$3y^2 + 8xy + 4x^2$$
+
+\textbf{Penjelasan:}
+Fungsi \texttt{expand()} pada mode simbolik (Maxima) menjabarkan perkalian dua bentuk suku dua (binomial) menggunakan sifat distributif (metode FOIL):
+\begin{itemize}
+    \item \textit{First} (suku pertama): $2x \cdot 2x = 4x^2$
+    \item \textit{Outer} (suku luar): $2x \cdot y = 2xy$
+    \item \textit{Inner} (suku dalam): $3y \cdot 2x = 6xy$
+    \item \textit{Last} (suku terakhir): $3y \cdot y = 3y^2$
+\end{itemize}
+Suku-suku sejenis kemudian digabungkan ($2xy + 6xy = 8xy$), menghasilkan bentuk polinomial $4x^2 + 8xy + 3y^2$.
+
+\subsection{Soal R.4 Nomor 57}
+\textbf{Soal:} Faktorkan kuadrat suatu binomial berikut:
+$$x^2 + 12x + 36$$
+
+\textbf{Perintah EMT:}
+\begin{lstlisting}[style=emtstyle]
+>$& factor(x^2 + 12*x + 36)
+\end{lstlisting}
+
+\textbf{Hasil Output:}
+$$(x + 6)^2$$
+
+\textbf{Penjelasan:}
+Fungsi \texttt{factor()} mengembalikan bentuk perkalian faktor dari suatu trinomial. Polinomial ini merupakan trinomial kuadrat sempurna dengan bentuk umum $a^2 + 2ab + b^2 = (a + b)^2$:
+\begin{itemize}
+    \item Akar suku pertama: $\sqrt{x^2} = x$
+    \item Akar suku terakhir: $\sqrt{36} = 6$
+    \item Suku tengah: $2 \cdot (x) \cdot (6) = 12x$
+\end{itemize}
+Karena memenuhi syarat kuadrat sempurna, EMT mengelompokkan faktor $(x + 6)(x + 6)$ menjadi bentuk ringkas $(x + 6)^2$.
+
+\subsection{Soal R.5 Nomor 61}
+\textbf{Soal:} Selesaikan persamaan berikut untuk variabel $s$:
+$$I = \frac{1}{2}sh$$
+
+\textbf{Perintah EMT:}
+\begin{lstlisting}[style=emtstyle]
+>$& solve(I = 1/2*s*h, s)
+\end{lstlisting}
+
+\textbf{Hasil Output:}
+$$\left[s = \frac{2I}{h}\right]$$
+
+\textbf{Penjelasan:}
+Fungsi \texttt{solve(persamaan, variabel\_tujuan)} pada Maxima melakukan manipulasi aljabar secara otomatis dengan mengalikan kedua ruas dengan $2$ dan membaginya dengan $h$ untuk mengisolasi variabel $s$ di ruas kiri.
+
+\subsection{Soal R.6 Nomor 10}
+\textbf{Soal:} Sederhanakan bentuk pecahan aljabar berikut:
+$$\frac{x^2 + 2x - 3}{x^2 - 9}$$
+
+\textbf{Perintah EMT:}
+\begin{lstlisting}[style=emtstyle]
+>$& (x^2 + 2*x - 3)/(x^2 - 9) | ratsimp
+\end{lstlisting}
+
+\textbf{Hasil Output:}
+$$\frac{x - 1}{x - 3}$$
+
+\textbf{Penjelasan:}
+Operator \texttt{| ratsimp} (\textit{rational simplification}) pada Maxima digunakan untuk menyederhanakan pecahan rasional dengan memfaktorkan pembilang menjadi $(x + 3)(x - 1)$ dan penyebut menjadi $(x + 3)(x - 3)$, lalu membagi faktor persekutuan $(x + 3)$ sehingga tersisa $\dfrac{x - 1}{x - 3}$.
+
+\end{document}
